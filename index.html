@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#083a50">
+<title>Udaipur trip · 24–27 Dec</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{
+  --lake:#0d4f6b; --lake-d:#083a50; --sand:#f6ead4; --stone:#e7d3ae;
+  --marigold:#f29f05; --rani:#c2185b; --ink:#1d1a16; --muted:#6b5f4f; --card:#fffaf0;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--sand);color:var(--ink);font:17px/1.6 "Mukta",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Rozha One",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+a{color:var(--lake)}
+.wrap{max-width:1200px;margin:auto;padding:0 18px}
+button,.btn{font:600 16px "Mukta",sans-serif;border:0;border-radius:10px;padding:11px 18px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
+.b-main{background:var(--marigold);color:#2a1a00}
+.b-lake{background:var(--lake);color:#fff}
+.b-wa{background:#1fa855;color:#fff}
+.b-ghost{background:transparent;color:inherit;border:2px solid currentColor}
+
+/* nav */
+nav{position:sticky;top:0;z-index:1100;background:var(--lake-d);color:#fff}
+nav .wrap{display:flex;align-items:center;gap:16px;height:58px}
+nav .logo{font-family:"Rozha One",serif;font-size:22px;margin-right:auto}
+nav .links{display:flex;gap:16px;overflow-x:auto}
+nav .links a{color:#fff;text-decoration:none;white-space:nowrap;opacity:.85}
+nav .links a:hover{opacity:1;color:var(--marigold)}
+#hello{white-space:nowrap;font-weight:600;color:var(--marigold)}
+
+/* hero */
+.hero{background:var(--lake);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:30px;align-items:center;padding-top:48px;padding-bottom:0}
+.hero h1{font-size:clamp(38px,6vw,64px)}
+.hero p{font-size:19px;opacity:.92;max-width:34em}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 26px}
+.facts span{background:rgba(255,255,255,.12);border-radius:30px;padding:6px 14px;font-size:15px}
+.hero svg{width:100%;height:auto;display:block}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}}
+
+section{padding:56px 0}
+section h2{font-size:clamp(30px,4.5vw,44px);margin-bottom:8px}
+.lead{color:var(--muted);margin:0 0 28px;max-width:44em}
+
+/* route */
+.route{display:grid;gap:0;position:relative}
+.stop{display:grid;grid-template-columns:90px 26px minmax(0,1fr);gap:12px;align-items:start}
+.stop time{font-weight:700;color:var(--lake);text-align:right;padding-top:2px}
+.dot{width:16px;height:16px;border-radius:50%;background:var(--marigold);margin:6px auto 0;position:relative}
+.stop:not(:last-child) .dot::after{content:"";position:absolute;left:7px;top:16px;width:2px;height:64px;background:var(--stone)}
+.stop div b{display:block}
+.stop div small{color:var(--muted);font-size:15px}
+.stop{min-height:76px}
+.warn{background:#fff3d6;border-left:5px solid var(--marigold);padding:14px 18px;border-radius:8px;margin-top:24px}
+
+/* days */
+.days{background:var(--card)}
+.tabs{display:flex;gap:10px;margin-bottom:26px;flex-wrap:wrap}
+.tabs button{background:var(--stone);color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--lake);color:#fff}
+.plan{display:none}
+.plan.on{display:grid;gap:14px}
+.slot{display:grid;grid-template-columns:110px minmax(0,1fr);gap:18px;background:#fff;border-radius:14px;padding:18px 20px;box-shadow:0 1px 0 var(--stone)}
+.slot time{font-family:"Rozha One",serif;font-size:20px;color:var(--rani)}
+.slot h3{font-size:22px;margin-bottom:4px}
+.slot p{margin:0;color:#3d3528}
+.tag{display:inline-block;font-size:13px;background:var(--sand);border-radius:20px;padding:2px 10px;margin:6px 6px 0 0;color:var(--muted)}
+@media(max-width:560px){.slot{grid-template-columns:1fr;gap:4px}.stop{grid-template-columns:70px 22px minmax(0,1fr)}}
+
+/* location */
+.loc{background:var(--lake-d);color:#fff}
+.loc .lead{color:#cfe3ec}
+.loc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px}
+@media(max-width:820px){.loc-grid{grid-template-columns:1fr}}
+.panel{background:rgba(255,255,255,.07);border-radius:16px;padding:22px}
+.panel .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#map{height:420px;border-radius:16px;background:#0a2f40}
+#status{margin-top:14px;font-size:15px;color:#ffe2a8;min-height:1.5em}
+#coords{font-size:15px;color:#cfe3ec}
+#friend{display:none;background:var(--marigold);color:#2a1a00;padding:16px 0}
+#friend .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+#friend b{font-size:18px}
+
+/* tips + footer */
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.tips div{background:#fff;border-radius:14px;padding:18px}
+.tips h3{font-size:20px;color:var(--lake);margin-bottom:6px}
+.tips ul{margin:0;padding-left:18px}
+footer{background:var(--ink);color:#bfb3a0;padding:26px 0;font-size:15px}
+
+/* name modal */
+#modal{position:fixed;inset:0;z-index:2000;background:rgba(8,30,40,.78);display:none;place-items:center;padding:18px}
+#modal.show{display:grid}
+#modal form{background:var(--sand);border-radius:18px;padding:28px;width:min(420px,100%)}
+#modal h3{font-size:28px;color:var(--lake)}
+#modal input{width:100%;font:16px "Mukta",sans-serif;padding:12px 14px;border:2px solid var(--stone);border-radius:10px;margin:14px 0}
+/* route line that grows with text */
+.stop{position:relative}
+.stop .dot::after{display:none}
+.stop:not(:last-child)::before{content:"";position:absolute;top:22px;bottom:-4px;width:2px;background:var(--stone);left:calc(90px + 12px + 12px)}
+
+/* bottom tab bar (phone only) */
+.bottombar{display:none}
+
+/* ---------- phone ---------- */
+@media(max-width:640px){
+  body{font-size:16px;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  html{scroll-padding-top:60px}
+  nav .wrap{height:52px}
+  nav .links{display:none}
+  nav .logo{font-size:20px}
+  #hello{font-size:15px;overflow:hidden;text-overflow:ellipsis;max-width:55vw}
+
+  .hero .wrap{padding-top:28px;gap:8px}
+  .hero h1{font-size:34px}
+  .hero p{font-size:16px}
+  .facts{gap:8px;margin:14px 0 18px}
+  .facts span{font-size:13px;padding:5px 11px}
+  .hero p:last-child{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px!important}
+  .hero p:last-child .btn{justify-content:center;padding:11px 8px}
+  .hero svg{margin:0 -18px;width:calc(100% + 36px);max-width:none}
+
+  section{padding:36px 0}
+  section h2{font-size:28px}
+  .lead{margin-bottom:20px;font-size:15px}
+
+  .stop{grid-template-columns:64px 18px minmax(0,1fr);gap:10px;min-height:70px}
+  .stop time{font-size:14px}
+  .stop:not(:last-child)::before{left:calc(64px + 10px + 8px)}
+  .dot{width:14px;height:14px}
+  .warn{font-size:15px;padding:12px 14px}
+
+  .tabs{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px 18px;padding:0 18px 4px;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:none;scroll-snap-align:start;font-size:15px;padding:10px 14px}
+  .slot{grid-template-columns:1fr;gap:2px;padding:14px 16px;border-radius:12px}
+  .slot time{font-size:17px}
+  .slot h3{font-size:20px}
+  .slot p{font-size:15px}
+
+  .panel{padding:16px}
+  .panel .row{display:grid;grid-template-columns:1fr;gap:10px}
+  .panel .row .btn,.panel .row button{justify-content:center;width:100%}
+  #map{height:300px;border-radius:12px}
+  .loc-grid{gap:16px}
+
+  #friend{padding:12px 0}
+  #friend .wrap>span:last-child{display:grid!important;grid-template-columns:1fr 1fr;width:100%}
+  #friend .btn{justify-content:center;font-size:14px;padding:10px 8px}
+
+  .tips{grid-template-columns:1fr;gap:12px}
+  footer{padding:20px 0 24px}
+
+  #modal{place-items:end center;padding:0}
+  #modal form{border-radius:20px 20px 0 0;width:100%;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
+  #modal button{width:100%;justify-content:center}
+
+  .bottombar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;top:auto;left:0;right:0;bottom:0;z-index:1500;
+    background:var(--lake-d);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 10px rgba(0,0,0,.2)}
+  .bottombar a{color:#fff;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:60px;font-size:12px;opacity:.8}
+  .bottombar a.on{opacity:1;color:var(--marigold)}
+  .bottombar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<!-- name popup -->
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <form id="nameForm">
+    <h3 id="mTitle">Khamma Ghani!</h3>
+    <p id="mText">Welcome to the Udaipur trip page. What's your name? It's shown when you share your location.</p>
+    <input id="nameInput" type="text" placeholder="Your name" maxlength="30" required autocomplete="given-name">
+    <button class="b-main" type="submit">Continue</button>
+  </form>
+</div>
+
+<nav>
+  <div class="wrap">
+    <span class="logo">Udaipur '26</span>
+    <div class="links">
+      <a href="#ride">Ride</a><a href="#days">Itinerary</a><a href="#location">Location</a><a href="#tips">Tips</a>
+    </div>
+    <span id="hello"></span>
+  </div>
+</nav>
+
+<!-- friend's shared location banner -->
+<div id="friend">
+  <div class="wrap">
+    <span><b id="fName"></b> shared their location <span id="fTime"></span></span>
+    <span class="row" style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn b-lake" id="fMaps" target="_blank" rel="noopener">Open in Google Maps</a>
+      <a class="btn b-ghost" id="fDir" target="_blank" rel="noopener">Directions to them</a>
+    </span>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1>The City of Lakes, in two days</h1>
+      <p>Ride out from Udyog Vihar on the evening of 24 December, wake up to Udaipur on the 25th, and head home on the morning of the 27th.</p>
+      <div class="facts">
+        <span>~660 km each way</span><span>10–11 hrs on NH48</span><span>2 full days</span><span>Dec nights: 7–10 °C</span>
+      </div>
+      <p style="margin-bottom:34px"><a class="btn b-main" href="#days">See the plan</a> <a class="btn b-ghost" href="#location" style="color:#fff">Share location</a></p>
+    </div>
+    <!-- illustration: lake palace at dusk -->
+    <svg viewBox="0 0 600 360" role="img" aria-label="Illustration of a palace on Lake Pichola with the Aravalli hills behind">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d4f6b"/><stop offset="1" stop-color="#f2a14a"/></linearGradient>
+        <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e08a3c"/><stop offset="1" stop-color="#083a50"/></linearGradient>
+      </defs>
+      <rect width="600" height="250" fill="url(#sky)"/>
+      <circle cx="470" cy="190" r="34" fill="#ffd27a"/>
+      <path d="M0 210 L80 160 L150 195 L230 140 L320 190 L400 150 L480 185 L600 145 V250 H0Z" fill="#4b3b52" opacity=".75"/>
+      <!-- palace -->
+      <g fill="#f6ead4">
+        <rect x="120" y="170" width="300" height="70"/>
+        <rect x="160" y="140" width="220" height="32"/>
+        <rect x="220" y="112" width="100" height="30"/>
+        <path d="M230 112 q40 -40 80 0z"/>
+        <path d="M150 170 q15 -22 30 0z M360 170 q15 -22 30 0z M120 170 q12 -18 24 0z M396 170 q12 -18 24 0z"/>
+      </g>
+      <g fill="#c98d3a">
+        <rect x="135" y="190" width="14" height="24" rx="7"/><rect x="165" y="190" width="14" height="24" rx="7"/><rect x="195" y="190" width="14" height="24" rx="7"/>
+        <rect x="225" y="190" width="14" height="24" rx="7"/><rect x="255" y="190" width="14" height="24" rx="7"/><rect x="285" y="190" width="14" height="24" rx="7"/>
+        <rect x="315" y="190" width="14" height="24" rx="7"/><rect x="345" y="190" width="14" height="24" rx="7"/><rect x="375" y="190" width="14" height="24" rx="7"/>
+        <rect x="185" y="150" width="12" height="16" rx="6"/><rect x="215" y="150" width="12" height="16" rx="6"/><rect x="313" y="150" width="12" height="16" rx="6"/><rect x="343" y="150" width="12" height="16" rx="6"/>
+        <rect x="262" y="120" width="16" height="18" rx="8"/>
+      </g>
+      <rect y="240" width="600" height="120" fill="url(#water)"/>
+      <g fill="#f6ead4" opacity=".35">
+        <rect x="120" y="244" width="300" height="40"/><rect x="160" y="284" width="220" height="16"/>
+      </g>
+      <g stroke="#ffd27a" stroke-width="3" opacity=".6"><path d="M430 262h80M445 278h50M455 294h30"/></g>
+      <!-- boat -->
+      <path d="M40 300 h90 l-14 14 h-62z" fill="#3a2418"/><path d="M80 300 v-30 l22 26z" fill="#f29f05"/>
+    </svg>
+  </div>
+</header>
+
+<section id="ride">
+  <div class="wrap">
+    <h2>24 Dec · The night ride</h2>
+    <p class="lead">Start 4:30 PM from Udyog Vihar, Gurugram. Route: NH48 via Jaipur bypass, Kishangarh, Bhilwara and Chittorgarh (six-lane most of the way). Times assume steady driving with four breaks.</p>
+    <div class="route" id="route"></div>
+    <div class="warn"><b>Late December fog.</b> Dense fog is common after midnight between Neemrana and Kishangarh. Keep fog lamps on, stay behind trucks' tail lights, and if visibility drops below 50 m, stop at a lit dhaba. If you're riding a bike, layer up: it will be 6–9 °C at night.</div>
+  </div>
+</section>
+
+<section class="days" id="days">
+  <div class="wrap">
+    <h2>Two days in Udaipur</h2>
+    <p class="lead">Day 1 covers the old city around Lake Pichola on foot. Day 2 covers the newer lakes, the gardens and the hilltop sunset. Ticket prices are approximate; check on the day.</p>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-d="0" id="t0">25 Dec · Old city & Pichola</button>
+      <button role="tab" aria-selected="false" data-d="1" id="t1">26 Dec · Lakes & Sajjangarh</button>
+      <button role="tab" aria-selected="false" data-d="2" id="t2">27 Dec · Ride home</button>
+    </div>
+    <div id="plans"></div>
+  </div>
+</section>
+
+<section class="loc" id="location">
+  <div class="wrap">
+    <h2>Share your location</h2>
+    <p class="lead">Tap the button, allow location, and send it on WhatsApp. Whoever opens the link sees your pin on Google Maps, and if this page is online, they also see it here with your name.</p>
+    <div class="loc-grid">
+      <div class="panel">
+        <p style="margin:0">Sharing as <b id="me">—</b> <button class="b-ghost" id="rename" style="padding:4px 12px;min-height:34px;font-size:14px;color:#fff">change</button></p>
+        <div class="row">
+          <button class="b-main" id="getLoc">Get my location</button>
+          <button class="b-ghost" id="liveBtn" style="color:#fff">Start live updates</button>
+        </div>
+        <p id="coords"></p>
+        <div class="row" id="shareRow" style="display:none">
+          <a class="btn b-wa" id="waBtn" target="_blank" rel="noopener">Send on WhatsApp</a>
+          <button class="b-lake" id="shareBtn">Share…</button>
+          <button class="b-ghost" id="copyBtn" style="color:#fff">Copy link</button>
+        </div>
+        <p id="status" aria-live="polite"></p>
+      </div>
+      <div id="map" aria-label="Map"></div>
+    </div>
+  </div>
+</section>
+
+<section id="tips">
+  <div class="wrap">
+    <h2>Before you leave</h2>
+    <p class="lead">Small things that make a 1,300 km round trip smoother.</p>
+    <div class="tips" id="tipsGrid"></div>
+  </div>
+</section>
+
+<nav class="bottombar" aria-label="Sections">
+  <a href="#ride" data-s="ride"><svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-8h5l3 8M10 9h-3"/></svg>Ride</a>
+  <a href="#days" data-s="days"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plan</a>
+  <a href="#location" data-s="location"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-12a7 7 0 0114 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Location</a>
+  <a href="#tips" data-s="tips"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>Tips</a>
+</nav>
+
+<footer><div class="wrap">Udaipur trip · 24–27 December 2026 · Timings and prices are estimates.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- data ---------- */
+const route = [
+  ['4:30 PM','Udyog Vihar, Gurugram','Fill fuel, check tyres. Join NH48 at Rajiv Chowk / Kherki Daula.'],
+  ['6:30 PM','Neemrana / Behror','Tea break (~120 km). Highway King or Midway, Behror.'],
+  ['9:00 PM','Jaipur bypass (Ring Road)','Dinner (~270 km). Take the Ajmer Road side; avoid entering the city.'],
+  ['10:30 PM','Kishangarh','Fuel up. Stay on NH48 towards Bhilwara.'],
+  ['12:30 AM','Bhilwara','Chai and stretch (~460 km).'],
+  ['1:45 AM','Chittorgarh bypass','Last long stretch: NH27 then NH48 to Udaipur.'],
+  ['3:30 AM','Udaipur','Check in (book early check-in) and sleep till 9.']
+];
+
+const plans = [
+  [ // 25 Dec
+    ['9:30 AM','Late breakfast near Lal Ghat','Rest after the night ride. Try poha-jalebi or kachori at a lakeside café.',['Old city']],
+    ['10:30 AM','City Palace','Rajasthan\'s largest palace complex, overlooking Lake Pichola. Give it 2.5–3 hours; get the audio guide.',['~₹300–400 entry','9:30–5:30']],
+    ['1:30 PM','Jagdish Temple','17th-century Vishnu temple, a 5-minute walk from the palace gate.',['Free']],
+    ['2:00 PM','Lunch','Rajasthani thali: dal-baati-churma, gatte ki sabzi.',['Old city']],
+    ['3:30 PM','Bagore ki Haveli & Gangaur Ghat','Walk the haveli museum, then sit on the ghat steps by the water.',['~₹100']],
+    ['5:00 PM','Sunset boat ride on Lake Pichola','From Rameshwar Ghat (City Palace) or Lal Ghat. Passes the Lake Palace and Jag Mandir.',['~₹500–900','Book early']],
+    ['7:00 PM','Dharohar folk dance show','One-hour Rajasthani dance and puppet show at Bagore ki Haveli. Queue by 6:30.',['~₹150–200']],
+    ['8:30 PM','Dinner at Ambrai Ghat','The best night view of the lit-up City Palace across the water. Reserve a lakeside table — Christmas night is busy.',['Hanuman Ghat side']]
+  ],
+  [ // 26 Dec
+    ['8:00 AM','Fateh Sagar Lake','Morning walk on the promenade; optional boat to Nehru Garden island.',['Free walk']],
+    ['9:30 AM','Saheliyon ki Bari','The garden of the maidens: fountains, lotus pools and marble elephants.',['~₹50']],
+    ['11:00 AM','Vintage Car Museum or Shilpgram','Cars of the Mewar royals, or the crafts village 5 km away (pick one).',['~₹300 / ~₹50']],
+    ['1:00 PM','Lunch','Try laal maas or a thali near Fateh Sagar.',[]],
+    ['2:30 PM','Karni Mata ropeway','Short cable car over Doodh Talai for a view of the whole old city.',['~₹120 return']],
+    ['3:30 PM','Shopping at Hathi Pol & Bada Bazaar','Miniature paintings, leather juttis, bandhej and silver jewellery. Bargain.',[]],
+    ['5:00 PM','Sajjangarh Monsoon Palace','Hilltop palace for sunset over the lakes. Leave by 4:45; gates close around sunset. Vehicle permit needed.',['~₹100 + vehicle fee']],
+    ['7:30 PM','Dinner & early night','Pack the bike/car tonight. Fill fuel so you can leave at 6 AM.',[]]
+  ],
+  [ // 27 Dec
+    ['6:00 AM','Leave Udaipur','Same route in reverse. Fog may linger in the morning near Chittorgarh.',['Fuel up the night before']],
+    ['9:00 AM','Breakfast near Bhilwara','~250 km done.',[]],
+    ['1:00 PM','Lunch at Jaipur bypass','Optional 1-hour detour for Jaipur\'s rawat kachori.',[]],
+    ['4:30–5:00 PM','Udyog Vihar','Home. Expect slow traffic from Manesar onwards.',['~660 km']]
+  ]
+];
+
+const tips = [
+  ['Book ahead',['Hotel with early check-in (3:30 AM arrival)','Ambrai dinner on 25 Dec','Pichola sunset boat']],
+  ['Carry',['Warm jacket, gloves and a cap','Driving licence, RC, insurance, PUC','Power bank and phone mount','FASTag with balance (~₹1,500 one way)']],
+  ['On the road',['Fuel at every big town after 10 PM','No overtaking in fog','Take a 15-minute break every 2–3 hours']],
+  ['Emergency',['National emergency: 112','Highway helpline: 1033','Ambulance: 108']]
+];
+
+/* ---------- render ---------- */
+$('route').innerHTML = route.map(([t,b,s]) =>
+  `<div class="stop"><time>${t}</time><span class="dot"></span><div><b>${b}</b><small>${s}</small></div></div>`).join('');
+
+$('plans').innerHTML = plans.map((p,i) =>
+  `<div class="plan${i===0?' on':''}" role="tabpanel" aria-labelledby="t${i}">` +
+  p.map(([t,h,d,tags]) => `<div class="slot"><time>${t}</time><div><h3>${h}</h3><p>${d}</p>${tags.map(x=>`<span class="tag">${x}</span>`).join('')}</div></div>`).join('') +
+  `</div>`).join('');
+
+$('tipsGrid').innerHTML = tips.map(([h,l]) => `<div><h3>${h}</h3><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('.plan').forEach((p,i) => p.classList.toggle('on', i == b.dataset.d));
+}));
+// open the right day automatically during the trip
+const today = new Date();
+if (today.getMonth() === 11 && [26,27].includes(today.getDate())) $('t' + (today.getDate() - 25)).click();
+
+/* ---------- name ---------- */
+const store = {
+  get(k){ try { return localStorage.getItem(k) } catch(e){ return null } },
+  set(k,v){ try { localStorage.setItem(k,v) } catch(e){} }
+};
+let myName = store.get('udaipurName') || '';
+function showName(){
+  $('hello').textContent = myName ? 'Hi, ' + myName : '';
+  $('me').textContent = myName || '—';
+}
+function askName(){
+  $('nameInput').value = myName;
+  $('modal').classList.add('show');
+  $('nameInput').focus();
+}
+$('nameForm').addEventListener('submit', e => {
+  e.preventDefault();
+  myName = $('nameInput').value.trim().slice(0,30);
+  if (!myName) return;
+  store.set('udaipurName', myName);
+  $('modal').classList.remove('show');
+  showName();
+  if (lastPos) buildShare(lastPos);
+});
+$('rename').addEventListener('click', askName);
+showName();
+
+/* ---------- map ---------- */
+const UDAIPUR = [24.5854, 73.7125];
+let map = null, myMarker = null, friendMarker = null;
+if (window.L) {
+  map = L.map('map').setView(UDAIPUR, 12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap'}).addTo(map);
+}
+const pin = color => window.L && L.divIcon({className:'', iconSize:[22,22], iconAnchor:[11,11],
+  html:`<div style="width:22px;height:22px;border-radius:50%;background:${color};border:3px solid #fff;box-shadow:0 0 0 2px ${color}"></div>`});
+function placeMarker(old, lat, lng, color, label){
+  if (!map) return null;
+  if (old) { old.setLatLng([lat,lng]); old.setPopupContent(label); return old; }
+  return L.marker([lat,lng], {icon: pin(color)}).addTo(map).bindPopup(label);
+}
+
+/* ---------- friend's shared link: ?n=Name&lat=..&lng=..&t=.. ---------- */
+const q = new URLSearchParams(location.search);
+const fLat = parseFloat(q.get('lat')), fLng = parseFloat(q.get('lng'));
+const fName = (q.get('n') || 'A friend').slice(0,30);
+if (isFinite(fLat) && isFinite(fLng)) {
+  $('friend').style.display = 'block';
+  $('fName').textContent = fName;
+  const t = parseInt(q.get('t'));
+  if (t) $('fTime').textContent = '· ' + new Date(t).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'});
+  $('fMaps').href = `https://www.google.com/maps?q=${fLat},${fLng}`;
+  $('fDir').href = `https://www.google.com/maps/dir/?api=1&destination=${fLat},${fLng}`;
+  friendMarker = placeMarker(null, fLat, fLng, '#c2185b', esc(fName) + ' is here');
+  if (map) { map.setView([fLat,fLng], 15); friendMarker.openPopup(); }
+  $('mText').textContent = `${fName} shared their location with you. What's your name?`;
+}
+
+/* ---------- my location ---------- */
+let lastPos = null, watchId = null, shareText = '', shareUrl = '';
+const status = m => $('status').textContent = m;
+
+function buildShare(pos){
+  const lat = pos.coords.latitude.toFixed(6), lng = pos.coords.longitude.toFixed(6);
+  const gmaps = `https://www.google.com/maps?q=${lat},${lng}`;
+  const online = /^https?:/.test(location.protocol);
+  shareUrl = online
+    ? `${location.origin}${location.pathname}?n=${encodeURIComponent(myName || 'Friend')}&lat=${lat}&lng=${lng}&t=${Date.now()}#location`
+    : gmaps;
+  shareText = `${myName || 'I'} ${myName ? 'is' : 'am'} here (Udaipur trip): ${gmaps}` + (online ? `\nOpen on trip page: ${shareUrl}` : '');
+  $('waBtn').href = 'https://wa.me/?text=' + encodeURIComponent(shareText);
+  $('shareRow').style.display = 'flex';
+  $('shareBtn').style.display = navigator.share ? '' : 'none';
+  $('coords').textContent = `${lat}, ${lng} · accurate to ~${Math.round(pos.coords.accuracy)} m`;
+  myMarker = placeMarker(myMarker, +lat, +lng, '#f29f05', esc(myName || 'You'));
+}
+
+function onPos(pos){
+  lastPos = pos;
+  buildShare(pos);
+  if (map) {
+    const pts = [[pos.coords.latitude, pos.coords.longitude]];
+    if (friendMarker) pts.push(friendMarker.getLatLng());
+    pts.length > 1 ? map.fitBounds(pts, {padding:[40,40]}) : map.setView(pts[0], 15);
+  }
+  status(watchId !== null ? 'Live: updated ' + new Date().toLocaleTimeString('en-IN', {hour:'numeric', minute:'2-digit', second:'2-digit'}) + '. Re-send the link to share the newest spot.' : 'Location found. Send it below.');
+}
+function onErr(e){
+  const msg = {1:'Permission denied. Allow location for this site in your browser settings.',2:'Location unavailable. Turn on GPS and try again.',3:'Timed out. Try again in the open.'}[e.code] || e.message;
+  status(msg);
+}
+function needName(){ if (!myName) { askName(); return true } return false }
+
+$('getLoc').addEventListener('click', () => {
+  if (needName()) return;
+  if (!navigator.geolocation) return status('This browser cannot read location.');
+  status('Finding you…');
+  navigator.geolocation.getCurrentPosition(onPos, onErr, {enableHighAccuracy:true, timeout:15000, maximumAge:0});
+});
+$('liveBtn').addEventListener('click', () => {
+  if (needName()) return;
+  if (!navigator.geolocation) return status('This browser cannot read location.');
+  if (watchId !== null) {
+    navigator.geolocation.clearWatch(watchId); watchId = null;
+    $('liveBtn').textContent = 'Start live updates'; status('Live updates stopped.');
+    return;
+  }
+  watchId = navigator.geolocation.watchPosition(onPos, onErr, {enableHighAccuracy:true, maximumAge:5000});
+  $('liveBtn').textContent = 'Stop live updates'; status('Starting live updates…');
+});
+$('shareBtn').addEventListener('click', async () => {
+  try { await navigator.share({title:'My location', text: shareText}); } catch(e) {}
+});
+$('copyBtn').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(shareText); status('Copied. Paste it in any chat.'); }
+  catch(e) { status('Copy blocked. Long-press and copy: ' + shareText); }
+});
+
+/* highlight current section in phone bottom bar */
+const tabsBar = document.querySelectorAll('.bottombar a');
+const secObs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) tabsBar.forEach(a => a.classList.toggle('on', a.dataset.s === e.target.id));
+}), {rootMargin: '-45% 0px -50% 0px'});
+['ride','days','location','tips'].forEach(id => secObs.observe($(id)));
+
+/* keep map sized correctly when phone rotates */
+if (map) addEventListener('resize', () => map.invalidateSize());
+
+if (!myName) askName();
+}
+</script>
+</body>
+</html>
