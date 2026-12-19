@@ -417,7 +417,12 @@ const UDAIPUR = [24.5854, 73.7125];
 let map = null, myMarker = null, friendMarker = null;
 if (window.L) {
   map = L.map('map').setView(UDAIPUR, 12);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap'}).addTo(map);
+  // Esri street tiles: no key needed, load from file:// and GitHub Pages
+  // (OpenStreetMap and CARTO servers block pages without a referrer)
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19,
+    attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, OpenStreetMap contributors'
+  }).addTo(map);
 }
 const pin = color => window.L && L.divIcon({className:'', iconSize:[22,22], iconAnchor:[11,11],
   html:`<div style="width:22px;height:22px;border-radius:50%;background:${color};border:3px solid #fff;box-shadow:0 0 0 2px ${color}"></div>`});
