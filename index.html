@@ -101,6 +101,35 @@ footer{background:var(--ink);color:#bfb3a0;padding:26px 0;font-size:15px}
 #modal form{background:var(--sand);border-radius:18px;padding:28px;width:min(420px,100%)}
 #modal h3{font-size:28px;color:var(--lake)}
 #modal input{width:100%;font:16px "Mukta",sans-serif;padding:12px 14px;border:2px solid var(--stone);border-radius:10px;margin:14px 0}
+/* hotels */
+.hotels{background:var(--sand)}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.hotel{background:#fff;border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;border:3px solid transparent}
+.hotel.lead-h{border-color:var(--marigold)}
+.hotel.mine{box-shadow:0 0 0 2px var(--lake) inset}
+.hotel h3{font-size:22px;color:var(--lake)}
+.hotel .area{color:var(--muted);font-size:15px}
+.hotel .price{font-family:"Rozha One",serif;font-size:24px;color:var(--rani)}
+.hotel .price small{font:400 14px "Mukta",sans-serif;color:var(--muted)}
+.hotel p{margin:0;font-size:15px;color:#3d3528}
+.hotel .meta{display:flex;flex-wrap:wrap;gap:6px}
+.badge{align-self:flex-start;background:var(--marigold);color:#2a1a00;font-weight:700;font-size:13px;border-radius:20px;padding:2px 10px}
+.bar{height:10px;background:var(--sand);border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--lake);border-radius:6px;transition:width .4s}
+.hotel.lead-h .bar i{background:var(--marigold)}
+.votes{font-size:14px;color:var(--muted);min-height:1.4em}
+.votes b{color:var(--ink)}
+.hotel .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.hotel .acts button{flex:1;justify-content:center}
+.hotel .acts a{font-size:15px;padding:11px 12px}
+.b-voted{background:var(--lake);color:#fff}
+.b-vote{background:var(--stone);color:var(--ink)}
+#voteSummary{background:var(--lake);color:#fff;border-radius:16px;padding:16px 20px;margin-bottom:20px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+#voteSummary b{font-family:"Rozha One",serif;font-weight:400;font-size:22px;color:var(--marigold)}
+#voteMsg{font-size:15px;color:var(--rani);min-height:1.4em;margin:-8px 0 14px}
+@media(max-width:640px){.hgrid{grid-template-columns:1fr;gap:12px}.hotel{padding:16px}#voteSummary{padding:14px 16px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+
 /* route line that grows with text */
 .stop{position:relative}
 .stop .dot::after{display:none}
@@ -162,7 +191,7 @@ footer{background:var(--ink);color:#bfb3a0;padding:26px 0;font-size:15px}
   #modal form{border-radius:20px 20px 0 0;width:100%;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
   #modal button{width:100%;justify-content:center}
 
-  .bottombar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;top:auto;left:0;right:0;bottom:0;z-index:1500;
+  .bottombar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;top:auto;left:0;right:0;bottom:0;z-index:1500;
     background:var(--lake-d);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 10px rgba(0,0,0,.2)}
   .bottombar a{color:#fff;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:60px;font-size:12px;opacity:.8}
   .bottombar a.on{opacity:1;color:var(--marigold)}
@@ -187,7 +216,7 @@ footer{background:var(--ink);color:#bfb3a0;padding:26px 0;font-size:15px}
   <div class="wrap">
     <span class="logo">Udaipur '26</span>
     <div class="links">
-      <a href="#ride">Drive</a><a href="#days">Itinerary</a><a href="#location">Location</a><a href="#tips">Tips</a>
+      <a href="#ride">Drive</a><a href="#days">Itinerary</a><a href="#hotels">Hotels</a><a href="#location">Location</a><a href="#tips">Tips</a>
     </div>
     <span id="hello"></span>
   </div>
@@ -271,6 +300,16 @@ footer{background:var(--ink);color:#bfb3a0;padding:26px 0;font-size:15px}
   </div>
 </section>
 
+<section class="hotels" id="hotels">
+  <div class="wrap">
+    <h2>Where should we stay?</h2>
+    <p class="lead">Vote for one hotel; you can change your vote any time. Everyone who opens the page sees the same count. Prices are rough per-room, per-night figures for Christmas week, which is peak season, so check and book early. Book from the night of 24 Dec so the room is ready when you arrive at 3:30 AM.</p>
+    <div id="voteSummary" aria-live="polite">Loading votes…</div>
+    <p id="voteMsg" aria-live="polite"></p>
+    <div class="hgrid" id="hgrid"></div>
+  </div>
+</section>
+
 <section class="loc" id="location">
   <div class="wrap">
     <h2>Share your location</h2>
@@ -306,6 +345,7 @@ footer{background:var(--ink);color:#bfb3a0;padding:26px 0;font-size:15px}
 <nav class="bottombar" aria-label="Sections">
   <a href="#ride" data-s="ride"><svg viewBox="0 0 24 24"><path d="M3 16v-4l2-5h14l2 5v4z"/><path d="M3 12h18"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/></svg>Drive</a>
   <a href="#days" data-s="days"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plan</a>
+  <a href="#hotels" data-s="hotels"><svg viewBox="0 0 24 24"><path d="M3 20V8M3 14h18v6M21 20v-6a3 3 0 00-3-3h-8v3"/><circle cx="6.5" cy="11" r="1.5"/></svg>Hotels</a>
   <a href="#location" data-s="location"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-12a7 7 0 0114 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Location</a>
   <a href="#tips" data-s="tips"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>Tips</a>
 </nav>
@@ -408,6 +448,7 @@ $('nameForm').addEventListener('submit', e => {
   $('modal').classList.remove('show');
   showName();
   if (lastPos) buildShare(lastPos);
+  if (typeof renderHotels === 'function') renderHotels();
 });
 $('rename').addEventListener('click', askName);
 showName();
@@ -508,12 +549,95 @@ $('copyBtn').addEventListener('click', async () => {
   catch(e) { status('Copy blocked. Long-press and copy: ' + shareText); }
 });
 
+/* ---------- hotels + votes ---------- */
+// Address of the vote server (server.js). Empty = same site that serves this page.
+// If this page is on GitHub Pages, put the server's https address here.
+const VOTE_SERVER = '';
+const hotels = [
+  {id:'zostel', name:'Zostel Udaipur', area:'Lal Ghat, old city', price:'₹4,000–6,000', type:'Budget',
+   why:'Social hostel with a rooftop over Lake Pichola; walk to City Palace and the ghats. Price is for a private room; dorm beds are ₹1,200–1,800.', park:'Street parking only'},
+  {id:'budget', name:'Budget hotel near Fateh Sagar', area:'Fateh Sagar / Sukhadia Circle', price:'₹2,500–4,500', type:'Budget',
+   why:'Treebo, FabHotel or OYO-type rooms. Wide roads, easy for the Duster, 10 min to the old city.', park:'Parking usually available'},
+  {id:'jagat', name:'Jagat Niwas Palace', area:'Lal Ghat, old city', price:'₹6,000–10,000', type:'Heritage',
+   why:'17th-century haveli with lake-view rooms and a rooftop restaurant facing the Lake Palace.', park:'No own parking; nearby paid lot'},
+  {id:'udaikothi', name:'Hotel Udai Kothi', area:'Hanuman Ghat', price:'₹7,000–11,000', type:'Heritage',
+   why:'Rooftop pool with old-city views, a short walk from Ambrai Ghat.', park:'Limited parking'},
+  {id:'lakend', name:'Hotel Lakend', area:'Fateh Sagar lakeside', price:'₹9,000–13,000', type:'Lake resort',
+   why:'Right on Fateh Sagar with gardens and a pool; quiet, with easy road access.', park:'Free parking'},
+  {id:'radisson', name:'Radisson Blu Palace Resort', area:'Fateh Sagar', price:'₹10,000–15,000', type:'Lake resort',
+   why:'Large resort overlooking Fateh Sagar with a pool and spa.', park:'Free parking'},
+  {id:'trident', name:'Trident Udaipur', area:'Pichola shore, Haridasji ki Magri', price:'₹15,000–22,000', type:'Luxury',
+   why:'Lakeside grounds with boat jetty and pool; calm, but a drive from the old city.', park:'Free parking'}
+];
+let votes = [], voteOnline = false, busy = false;
+const apiBase = VOTE_SERVER || (/^https?:/.test(location.protocol) && !/github\.io$/.test(location.hostname) ? '' : null);
+const myVote = () => votes.find(v => v.name.toLowerCase() === (myName || '').toLowerCase())?.hotel;
+
+function renderHotels(){
+  const count = id => votes.filter(v => v.hotel === id);
+  const max = Math.max(0, ...hotels.map(h => count(h.id).length));
+  const leaders = max ? hotels.filter(h => count(h.id).length === max) : [];
+  const mine = myVote();
+  $('hgrid').innerHTML = hotels.map(h => {
+    const who = count(h.id), lead = leaders.includes(h);
+    const q = encodeURIComponent(h.name + ' Udaipur');
+    return `<article class="hotel${lead?' lead-h':''}${mine===h.id?' mine':''}">
+      ${lead ? `<span class="badge">${leaders.length > 1 ? 'Tied for most votes' : 'Most votes'}</span>` : ''}
+      <h3>${esc(h.name)}</h3>
+      <span class="area">${esc(h.area)}</span>
+      <span class="price">${esc(h.price)} <small>/ night</small></span>
+      <p>${esc(h.why)}</p>
+      <div class="meta"><span class="tag">${esc(h.type)}</span><span class="tag">${esc(h.park)}</span></div>
+      <div class="bar"><i style="width:${max ? who.length / max * 100 : 0}%"></i></div>
+      <div class="votes"><b>${who.length} vote${who.length === 1 ? '' : 's'}</b>${who.length ? ' · ' + who.map(v => esc(v.name)).join(', ') : ''}</div>
+      <div class="acts">
+        <button class="${mine===h.id?'b-voted':'b-vote'}" data-vote="${h.id}" ${voteOnline?'':'disabled'}>${mine===h.id?'Your vote ✓':'Vote'}</button>
+        <a class="btn b-ghost" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Prices</a>
+      </div>
+    </article>`;
+  }).join('');
+  const s = $('voteSummary');
+  if (!voteOnline) { s.textContent = 'Voting is offline: start the vote server (node server.js) to vote. The hotel list is below.'; return; }
+  const people = votes.length;
+  s.innerHTML = people
+    ? `<span>Leading:</span><b>${leaders.map(h => esc(h.name)).join(' & ')}</b><span>${max} of ${people} vote${people===1?'':'s'}</span>${mine ? '' : '<span>You haven\'t voted yet</span>'}`
+    : '<span>No votes yet. Be the first to pick a hotel.</span>';
+}
+
+async function loadVotes(){
+  if (apiBase === null) { voteOnline = false; return renderHotels(); }
+  try {
+    const r = await fetch(apiBase + '/api/votes', {cache:'no-store'});
+    if (!r.ok) throw 0;
+    votes = (await r.json()).votes || []; voteOnline = true;
+  } catch(e) { voteOnline = false; }
+  if (!busy) renderHotels();
+}
+
+$('hgrid').addEventListener('click', async e => {
+  const b = e.target.closest('[data-vote]');
+  if (!b || busy) return;
+  if (needName()) return;
+  const hotel = myVote() === b.dataset.vote ? null : b.dataset.vote;   // tap again to take the vote back
+  busy = true; b.disabled = true; $('voteMsg').textContent = '';
+  try {
+    const r = await fetch(apiBase + '/api/vote', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name: myName, hotel})});
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    votes = d.votes;
+  } catch(err) { $('voteMsg').textContent = 'Vote not saved: ' + (err.message || 'server not reachable') + '. Try again.'; }
+  busy = false; renderHotels();
+});
+renderHotels(); loadVotes();
+setInterval(() => { if (!document.hidden) loadVotes(); }, 10000);
+addEventListener('visibilitychange', () => { if (!document.hidden) loadVotes(); });
+
 /* highlight current section in phone bottom bar */
 const tabsBar = document.querySelectorAll('.bottombar a');
 const secObs = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) tabsBar.forEach(a => a.classList.toggle('on', a.dataset.s === e.target.id));
 }), {rootMargin: '-45% 0px -50% 0px'});
-['ride','days','location','tips'].forEach(id => secObs.observe($(id)));
+['ride','days','hotels','location','tips'].forEach(id => secObs.observe($(id)));
 
 /* keep map sized correctly when phone rotates */
 if (map) addEventListener('resize', () => map.invalidateSize());
