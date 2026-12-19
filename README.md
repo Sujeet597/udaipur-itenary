@@ -2,7 +2,15 @@
 
 Trip website for Udaipur, 24–27 Dec: night drive plan, 2-day itinerary, hotel voting and location sharing.
 
-## Run with hotel voting
+## Hotel voting on GitHub Pages (Google Sheet)
+
+GitHub Pages only hosts files, so votes are saved in a Google Sheet:
+
+1. Create a Google Sheet, open **Extensions → Apps Script**, paste `google-sheet-votes.gs`, save.
+2. **Deploy → New deployment → Web app**, Execute as **Me**, access **Anyone**. Copy the `/exec` URL.
+3. In `index.html` set `const VOTE_SERVER = '<that URL>';`, commit and push.
+
+## Run locally with SQLite instead
 
 Votes are stored in SQLite (`votes.db`) by `server.js`. It needs Node 22.5 or newer and has no npm dependencies.
 

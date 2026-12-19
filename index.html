@@ -550,8 +550,9 @@ $('copyBtn').addEventListener('click', async () => {
 });
 
 /* ---------- hotels + votes ---------- */
-// Address of the vote server (server.js). Empty = same site that serves this page.
-// If this page is on GitHub Pages, put the server's https address here.
+// Where votes are stored:
+//  - Google Sheet: paste the Apps Script web-app URL (…/exec) — see google-sheet-votes.gs. Works on GitHub Pages.
+//  - SQLite server: the https address of server.js, or '' when server.js serves this page itself.
 const VOTE_SERVER = '';
 const hotels = [
   {id:'zostel', name:'Zostel Udaipur', area:'Lal Ghat, old city', price:'₹4,000–6,000', type:'Budget',
@@ -571,6 +572,9 @@ const hotels = [
 ];
 let votes = [], voteOnline = false, busy = false;
 const apiBase = VOTE_SERVER || (/^https?:/.test(location.protocol) && !/github\.io$/.test(location.hostname) ? '' : null);
+const isSheet = /script\.google\.com/.test(VOTE_SERVER);
+const votesUrl = isSheet ? VOTE_SERVER : apiBase + '/api/votes';
+const voteUrl  = isSheet ? VOTE_SERVER : apiBase + '/api/vote';
 const myVote = () => votes.find(v => v.name.toLowerCase() === (myName || '').toLowerCase())?.hotel;
 
 function renderHotels(){
@@ -597,7 +601,7 @@ function renderHotels(){
     </article>`;
   }).join('');
   const s = $('voteSummary');
-  if (!voteOnline) { s.textContent = 'Voting is offline: start the vote server (node server.js) to vote. The hotel list is below.'; return; }
+  if (!voteOnline) { s.textContent = 'Voting is not connected yet. Pick your favourite below and check back soon.'; return; }
   const people = votes.length;
   s.innerHTML = people
     ? `<span>Leading:</span><b>${leaders.map(h => esc(h.name)).join(' & ')}</b><span>${max} of ${people} vote${people===1?'':'s'}</span>${mine ? '' : '<span>You haven\'t voted yet</span>'}`
@@ -607,9 +611,11 @@ function renderHotels(){
 async function loadVotes(){
   if (apiBase === null) { voteOnline = false; return renderHotels(); }
   try {
-    const r = await fetch(apiBase + '/api/votes', {cache:'no-store'});
+    const r = await fetch(votesUrl, {cache:'no-store'});
     if (!r.ok) throw 0;
-    votes = (await r.json()).votes || []; voteOnline = true;
+    const d = await r.json();
+    if (!Array.isArray(d.votes)) throw 0;
+    votes = d.votes; voteOnline = true;
   } catch(e) { voteOnline = false; }
   if (!busy) renderHotels();
 }
@@ -621,9 +627,10 @@ $('hgrid').addEventListener('click', async e => {
   const hotel = myVote() === b.dataset.vote ? null : b.dataset.vote;   // tap again to take the vote back
   busy = true; b.disabled = true; $('voteMsg').textContent = '';
   try {
-    const r = await fetch(apiBase + '/api/vote', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name: myName, hotel})});
+    // text/plain keeps the request "simple" so Google Apps Script accepts it from GitHub Pages
+    const r = await fetch(voteUrl, {method:'POST', headers:{'Content-Type': isSheet ? 'text/plain;charset=utf-8' : 'application/json'}, body: JSON.stringify({name: myName, hotel})});
     const d = await r.json();
-    if (!r.ok) throw new Error(d.error);
+    if (!r.ok || d.error) throw new Error(d.error);
     votes = d.votes;
   } catch(err) { $('voteMsg').textContent = 'Vote not saved: ' + (err.message || 'server not reachable') + '. Try again.'; }
   busy = false; renderHotels();
