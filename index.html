@@ -187,7 +187,7 @@ footer{background:var(--ink);color:#bfb3a0;padding:26px 0;font-size:15px}
   <div class="wrap">
     <span class="logo">Udaipur '26</span>
     <div class="links">
-      <a href="#ride">Ride</a><a href="#days">Itinerary</a><a href="#location">Location</a><a href="#tips">Tips</a>
+      <a href="#ride">Drive</a><a href="#days">Itinerary</a><a href="#location">Location</a><a href="#tips">Tips</a>
     </div>
     <span id="hello"></span>
   </div>
@@ -208,9 +208,9 @@ footer{background:var(--ink);color:#bfb3a0;padding:26px 0;font-size:15px}
   <div class="wrap">
     <div>
       <h1>The City of Lakes, in two days</h1>
-      <p>Ride out from Udyog Vihar on the evening of 24 December, wake up to Udaipur on the 25th, and head home on the morning of the 27th.</p>
+      <p>Drive out from Udyog Vihar in the Duster on the evening of 24 December, wake up to Udaipur on the 25th, and head home on the morning of the 27th.</p>
       <div class="facts">
-        <span>~660 km each way</span><span>10–11 hrs on NH48</span><span>2 full days</span><span>Dec nights: 7–10 °C</span>
+        <span>~660 km each way</span><span>10–11 hrs by Duster on NH48</span><span>2 full days</span><span>Dec nights: 7–10 °C</span>
       </div>
       <p style="margin-bottom:34px"><a class="btn b-main" href="#days">See the plan</a> <a class="btn b-ghost" href="#location" style="color:#fff">Share location</a></p>
     </div>
@@ -251,10 +251,10 @@ footer{background:var(--ink);color:#bfb3a0;padding:26px 0;font-size:15px}
 
 <section id="ride">
   <div class="wrap">
-    <h2>24 Dec · The night ride</h2>
+    <h2>24 Dec · The night drive</h2>
     <p class="lead">Start 4:30 PM from Udyog Vihar, Gurugram. Route: NH48 via Jaipur bypass, Kishangarh, Bhilwara and Chittorgarh (six-lane most of the way). Times assume steady driving with four breaks.</p>
     <div class="route" id="route"></div>
-    <div class="warn"><b>Late December fog.</b> Dense fog is common after midnight between Neemrana and Kishangarh. Keep fog lamps on, stay behind trucks' tail lights, and if visibility drops below 50 m, stop at a lit dhaba. If you're riding a bike, layer up: it will be 6–9 °C at night.</div>
+    <div class="warn"><b>Late December fog.</b> Dense fog is common after midnight between Neemrana and Kishangarh. Keep fog lamps on, stay behind trucks' tail lights, and if visibility drops below 50 m, stop at a lit dhaba. Swap drivers every 2–3 hours, and keep a jacket handy: it will be 6–9 °C at night.</div>
   </div>
 </section>
 
@@ -265,7 +265,7 @@ footer{background:var(--ink);color:#bfb3a0;padding:26px 0;font-size:15px}
     <div class="tabs" role="tablist">
       <button role="tab" aria-selected="true" data-d="0" id="t0">25 Dec · Old city & Pichola</button>
       <button role="tab" aria-selected="false" data-d="1" id="t1">26 Dec · Lakes & Sajjangarh</button>
-      <button role="tab" aria-selected="false" data-d="2" id="t2">27 Dec · Ride home</button>
+      <button role="tab" aria-selected="false" data-d="2" id="t2">27 Dec · Drive home</button>
     </div>
     <div id="plans"></div>
   </div>
@@ -304,7 +304,7 @@ footer{background:var(--ink);color:#bfb3a0;padding:26px 0;font-size:15px}
 </section>
 
 <nav class="bottombar" aria-label="Sections">
-  <a href="#ride" data-s="ride"><svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-8h5l3 8M10 9h-3"/></svg>Ride</a>
+  <a href="#ride" data-s="ride"><svg viewBox="0 0 24 24"><path d="M3 16v-4l2-5h14l2 5v4z"/><path d="M3 12h18"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/></svg>Drive</a>
   <a href="#days" data-s="days"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plan</a>
   <a href="#location" data-s="location"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-12a7 7 0 0114 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Location</a>
   <a href="#tips" data-s="tips"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>Tips</a>
@@ -320,7 +320,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 
 /* ---------- data ---------- */
 const route = [
-  ['4:30 PM','Udyog Vihar, Gurugram','Fill fuel, check tyres. Join NH48 at Rajiv Chowk / Kherki Daula.'],
+  ['4:30 PM','Udyog Vihar, Gurugram','Full tank (Duster: 50 L), tyre pressure, coolant and washer fluid. Join NH48 at Rajiv Chowk / Kherki Daula.'],
   ['6:30 PM','Neemrana / Behror','Tea break (~120 km). Highway King or Midway, Behror.'],
   ['9:00 PM','Jaipur bypass (Ring Road)','Dinner (~270 km). Take the Ajmer Road side; avoid entering the city.'],
   ['10:30 PM','Kishangarh','Fuel up. Stay on NH48 towards Bhilwara.'],
@@ -331,8 +331,8 @@ const route = [
 
 const plans = [
   [ // 25 Dec
-    ['9:30 AM','Late breakfast near Lal Ghat','Rest after the night ride. Try poha-jalebi or kachori at a lakeside café.',['Old city']],
-    ['10:30 AM','City Palace','Rajasthan\'s largest palace complex, overlooking Lake Pichola. Give it 2.5–3 hours; get the audio guide.',['~₹300–400 entry','9:30–5:30']],
+    ['9:30 AM','Late breakfast near Lal Ghat','Rest after the night drive. Try poha-jalebi or kachori at a lakeside café.',['Old city']],
+    ['10:30 AM','City Palace','Rajasthan\'s largest palace complex, overlooking Lake Pichola. Give it 2.5–3 hours; get the audio guide. Park the Duster at the City Palace lot and walk the old city: its lanes are too narrow for an SUV.',['~₹300–400 entry','9:30–5:30']],
     ['1:30 PM','Jagdish Temple','17th-century Vishnu temple, a 5-minute walk from the palace gate.',['Free']],
     ['2:00 PM','Lunch','Rajasthani thali: dal-baati-churma, gatte ki sabzi.',['Old city']],
     ['3:30 PM','Bagore ki Haveli & Gangaur Ghat','Walk the haveli museum, then sit on the ghat steps by the water.',['~₹100']],
@@ -348,7 +348,7 @@ const plans = [
     ['2:30 PM','Karni Mata ropeway','Short cable car over Doodh Talai for a view of the whole old city.',['~₹120 return']],
     ['3:30 PM','Shopping at Hathi Pol & Bada Bazaar','Miniature paintings, leather juttis, bandhej and silver jewellery. Bargain.',[]],
     ['5:00 PM','Sajjangarh Monsoon Palace','Hilltop palace for sunset over the lakes. Leave by 4:45; gates close around sunset. Vehicle permit needed.',['~₹100 + vehicle fee']],
-    ['7:30 PM','Dinner & early night','Pack the bike/car tonight. Fill fuel so you can leave at 6 AM.',[]]
+    ['7:30 PM','Dinner & early night','Pack the Duster tonight. Fill the tank so you can leave at 6 AM.',[]]
   ],
   [ // 27 Dec
     ['6:00 AM','Leave Udaipur','Same route in reverse. Fog may linger in the morning near Chittorgarh.',['Fuel up the night before']],
@@ -360,8 +360,9 @@ const plans = [
 
 const tips = [
   ['Book ahead',['Hotel with early check-in (3:30 AM arrival)','Ambrai dinner on 25 Dec','Pichola sunset boat']],
-  ['Carry',['Warm jacket, gloves and a cap','Driving licence, RC, insurance, PUC','Power bank and phone mount','FASTag with balance (~₹1,500 one way)']],
-  ['On the road',['Fuel at every big town after 10 PM','No overtaking in fog','Take a 15-minute break every 2–3 hours']],
+  ['Carry',['Warm jackets and a blanket for the back seat','Driving licence, RC, insurance, PUC','Phone mount, car charger, aux/Bluetooth playlist','FASTag with balance (~₹1,500 one way)']],
+  ['The Duster',['Get it serviced or checked before 24 Dec','Fuel: roughly 40–55 L each way, depending on petrol or diesel','Spare tyre, jack and wheel spanner in the boot','Fog lamps working; wipers and washer fluid topped up']],
+  ['On the road',['Fill the tank at every big town after 10 PM','No overtaking in fog','Swap drivers or take a 15-minute break every 2–3 hours']],
   ['Emergency',['National emergency: 112','Highway helpline: 1033','Ambulance: 108']]
 ];
 
